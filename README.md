@@ -1,17 +1,21 @@
 # Rainbow 7 Beige
 
-A tiny, browser-based 2D top-down movement prototype for a fictional tactical training game. This is a standalone HTML canvas demo and does not require a build step or external assets.
+A standalone browser-based 2D top-down 1v1 tactical shooter prototype. Play against a simple rival bot; no build step or external assets are needed.
 
-## Run it
+## Run
 
-Open `index.html` in a modern browser. Click the game field to focus it, then use the keyboard.
+Open `index.html` in a modern browser, click the arena, and use the controls below.
 
 ## Controls
 
 - **WASD** or **arrow keys** — move
-- **Shift** — sprint (unlimited; no stamina meter)
+- **Mouse** — aim
+- **Left click** — fire (hold to fire)
+- **Shift** — sprint while standing; unlimited stamina
 - **C** — toggle crouch
 - **Z** — toggle prone
 - **Space** — stand up
+- **R** — reload
+- **Enter** — start a new match after it ends
 
-The prototype includes a full health bar as a HUD element, a training-ground map, obstacles, collision, and distinct movement speeds for each stance. Health is display-only in this movement drill.
+The game includes player and bot health, collision and cover that blocks shots, reloading, crouch/prone movement, unlimited sprint, and a first-to-three-round score. It is a local single-player prototype, not online multiplayer. Damage and health are game-only mechanics.

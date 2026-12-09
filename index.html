@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101510">
+  <title>Rainbow 7 Beige — Training Grounds</title>
+  <style>
+    :root { color-scheme: dark; --ink:#f2f1e8; --muted:#a9b0a5; --line:#39433a; --panel:rgba(15,20,16,.91); --lime:#b6df74; --amber:#e5ba69; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; width:100%; min-height:100%; background:#111611; color:var(--ink); font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    body { min-height:100vh; display:grid; place-items:center; padding:22px; background:radial-gradient(ellipse at 50% 30%,#273127 0,#171d17 48%,#101410 100%); }
+    .shell { width:min(1100px,100%); }
+    header { display:flex; align-items:end; justify-content:space-between; gap:16px; margin:0 0 14px; }
+    .eyebrow { color:var(--lime); font-size:11px; font-weight:800; letter-spacing:.2em; text-transform:uppercase; }
+    h1 { margin:4px 0 0; font-size:clamp(23px,4vw,36px); letter-spacing:-.045em; line-height:1; }
+    h1 span { color:#c7c4a5; }
+    .status { color:var(--muted); font:700 11px/1.4 ui-monospace,SFMono-Regular,monospace; text-align:right; letter-spacing:.08em; }
+    .game-frame { overflow:hidden; border:1px solid #485347; border-radius:12px; background:#202820; box-shadow:0 28px 80px #0008,0 0 0 5px #0e120e; }
+    .canvas-wrap { position:relative; aspect-ratio:16/9; min-height:300px; }
+    canvas { display:block; width:100%; height:100%; outline:none; }
+    .hud { position:absolute; inset:0; pointer-events:none; }
+    .hud-top { position:absolute; top:15px; left:16px; display:flex; gap:9px; align-items:flex-start; }
+    .card { min-width:155px; padding:10px 12px; border:1px solid #ffffff20; border-radius:7px; background:var(--panel); backdrop-filter:blur(8px); }
+    .label { color:var(--muted); font-size:9px; font-weight:800; letter-spacing:.16em; text-transform:uppercase; }
+    .health-row { display:flex; align-items:center; gap:9px; margin-top:7px; }
+    .health-value { font:800 17px/1 ui-monospace,SFMono-Regular,monospace; }
+    .health-track { width:92px; height:7px; overflow:hidden; border-radius:9px; background:#3a423a; }
+    .health-fill { width:100%; height:100%; border-radius:9px; background:linear-gradient(90deg,#8fc65b,#c6e484); box-shadow:0 0 12px #a8db6a55; }
+    .stance-value { margin-top:7px; color:var(--lime); font:800 12px/1 ui-monospace,SFMono-Regular,monospace; letter-spacing:.08em; }
+    .sprint-chip { display:flex; align-items:center; gap:7px; min-height:37px; padding:0 11px; border:1px solid #ffffff20; border-radius:7px; background:var(--panel); color:#d5e7bb; font:800 10px ui-monospace,SFMono-Regular,monospace; letter-spacing:.08em; }
+    .dot { width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 9px var(--lime); }
+    .objective { position:absolute; top:17px; right:17px; padding:8px 10px; color:#d8d8c8; background:var(--panel); border:1px solid #ffffff20; border-radius:6px; font:700 10px ui-monospace,SFMono-Regular,monospace; letter-spacing:.1em; }
+    .bottom-hint { position:absolute; bottom:14px; left:16px; padding:7px 9px; color:#ccd1c5; background:var(--panel); border:1px solid #ffffff1c; border-radius:5px; font:10px ui-monospace,SFMono-Regular,monospace; letter-spacing:.06em; }
+    .crosshair { position:absolute; left:50%; top:50%; width:18px;height:18px; transform:translate(-50%,-50%); opacity:.8; }
+    .crosshair:before,.crosshair:after { content:"";position:absolute;background:#e8e8d5;box-shadow:0 0 3px #000; }
+    .crosshair:before { width:1px;height:18px;left:8px;top:0; }
+    .crosshair:after { height:1px;width:18px;left:0;top:8px; }
+    .controls { display:grid; grid-template-columns:repeat(4,1fr); gap:1px; margin-top:12px; overflow:hidden; border:1px solid var(--line); border-radius:8px; background:var(--line); }
+    .control { display:flex; align-items:center; gap:9px; min-height:47px; padding:9px 12px; background:#171d17; color:#bdc4b8; font-size:11px; }
+    kbd { min-width:23px; padding:4px 6px; border:1px solid #566052; border-bottom-width:2px; border-radius:4px; background:#252d25; color:#f2f1e8; font:800 10px ui-monospace,SFMono-Regular,monospace; text-align:center; }
+    .foot { display:flex;justify-content:space-between;gap:12px;margin:10px 2px 0;color:#7f887d;font-size:10px; }
+    @media(max-width:700px) { body{padding:12px}.canvas-wrap{min-height:240px}.controls{grid-template-columns:repeat(2,1fr)}.objective{top:auto;bottom:14px;right:12px;font-size:9px}.bottom-hint{max-width:62%;font-size:9px}.status{font-size:9px} }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div><div class="eyebrow">Operator training // Sector 07</div><h1>RAINBOW 7 <span>BEIGE</span></h1></div>
+      <div class="status">TRAINING SIMULATION<br>LIVE · BUILD 01</div>
+    </header>
+    <section class="game-frame" aria-label="Rainbow 7 Beige training game">
+      <div class="canvas-wrap">
+        <canvas id="game" tabindex="0" aria-label="Top-down training ground. Use WASD to move."></canvas>
+        <div class="hud">
+          <div class="hud-top">
+            <div class="card"><div class="label">Operator health</div><div class="health-row"><span class="health-value">100</span><div class="health-track"><div class="health-fill"></div></div></div></div>
+            <div class="card"><div class="label">Movement stance</div><div class="stance-value" id="stance">STANDING</div></div>
+            <div class="sprint-chip"><span class="dot"></span>SPRINT READY</div>
+          </div>
+          <div class="objective">// MOVEMENT DRILL</div>
+          <div class="crosshair" aria-hidden="true"></div>
+          <div class="bottom-hint">SHIFT: INFINITE SPRINT &nbsp;·&nbsp; NO STAMINA LIMIT</div>
+        </div>
+      </div>
+    </section>
+    <section class="controls" aria-label="Controls">
+      <div class="control"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Move</div>
+      <div class="control"><kbd>SHIFT</kbd> Sprint (unlimited)</div>
+      <div class="control"><kbd>C</kbd> Toggle crouch</div>
+      <div class="control"><kbd>Z</kbd> Toggle prone · <kbd>SPACE</kbd> stand</div>
+    </section>
+    <div class="foot"><span>Health is full for this movement drill.</span><span>Click the field, then use your keyboard.</span></div>
+  </main>
+<script>
+(() => {
+  const canvas = document.getElementById('game');
+  const ctx = canvas.getContext('2d');
+  const stanceLabel = document.getElementById('stance');
+  const keys = new Set();
+  const world = { w: 1800, h: 1012 };
+  const player = { x: 900, y: 520, angle: -Math.PI / 2, stance: 'standing', speed: 218 };
+  const obstacles = [
+    {x:210,y:190,w:250,h:48,type:'wall'}, {x:210,y:238,w:48,h:190,type:'wall'},
+    {x:560,y:160,w:300,h:46,type:'wall'}, {x:812,y:206,w:48,h:190,type:'wall'},
+    {x:1140,y:176,w:360,h:52,type:'wall'}, {x:1452,y:228,w:48,h:210,type:'wall'},
+    {x:260,y:630,w:340,h:48,type:'wall'}, {x:552,y:450,w:48,h:228,type:'wall'},
+    {x:730,y:750,w:360,h:48,type:'wall'}, {x:1042,y:600,w:48,h:198,type:'wall'},
+    {x:1240,y:680,w:300,h:48,type:'wall'}, {x:1492,y:510,w:48,h:218,type:'wall'},
+    {x:720,y:390,w:150,h:78,type:'crate'}, {x:1170,y:430,w:120,h:88,type:'crate'},
+    {x:350,y:450,w:108,h:96,type:'crate'}, {x:930,y:180,w:110,h:100,type:'crate'},
+    {x:620,y:560,w:76,h:76,type:'crate'}, {x:1360,y:370,w:86,h:86,type:'crate'},
+    {x:930,y:900,w:210,h:42,type:'wall'}, {x:140,y:835,w:300,h:44,type:'wall'}
+  ];
+  let vw = 0, vh = 0, dpr = 1, last = 0, time = 0;
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  function resize() {
+    const r = canvas.getBoundingClientRect(); dpr = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = Math.round(r.width*dpr); canvas.height = Math.round(r.height*dpr); vw = r.width; vh = r.height;
+  }
+  window.addEventListener('resize', resize); resize();
+  function setStance(next) { player.stance = next; stanceLabel.textContent = next.toUpperCase(); }
+  window.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    if (['w','a','s','d',' ','arrowup','arrowdown','arrowleft','arrowright'].includes(k)) e.preventDefault();
+    if (e.repeat) return;
+    if (k === 'c') setStance(player.stance === 'crouched' ? 'standing' : 'crouched');
+    if (k === 'z') setStance(player.stance === 'prone' ? 'standing' : 'prone');
+    if (k === ' ') setStance('standing');
+    keys.add(k);
+  });
+  window.addEventListener('keyup', e => keys.delete(e.key.toLowerCase()));
+  window.addEventListener('blur', () => keys.clear());
+  canvas.addEventListener('pointerdown', () => canvas.focus());
+  function blocked(x,y) {
+    const radius = player.stance === 'prone' ? 12 : 15;
+    return obstacles.some(o => x+radius > o.x && x-radius < o.x+o.w && y+radius > o.y && y-radius < o.y+o.h);
+  }
+  function move(dx,dy) {
+    const nx = clamp(player.x+dx,35,world.w-35), ny = clamp(player.y+dy,35,world.h-35);
+    if (!blocked(nx,player.y)) player.x=nx;
+    if (!blocked(player.x,ny)) player.y=ny;
+  }
+  function update(dt) {
+    let x = (keys.has('d')||keys.has('arrowright')?1:0) - (keys.has('a')||keys.has('arrowleft')?1:0);
+    let y = (keys.has('s')||keys.has('arrowdown')?1:0) - (keys.has('w')||keys.has('arrowup')?1:0);
+    const len = Math.hypot(x,y);
+    if (len) {
+      x/=len; y/=len; player.angle=Math.atan2(y,x);
+      let speed = player.stance === 'prone' ? 74 : player.stance === 'crouched' ? 128 : player.speed;
+      if (keys.has('shift') && player.stance === 'standing') speed *= 1.72;
+      move(x*speed*dt,y*speed*dt);
+    }
+    time += dt;
+  }
+  function roundRect(x,y,w,h,r,fill,stroke) {
+    ctx.beginPath(); ctx.roundRect(x,y,w,h,r); if(fill){ctx.fillStyle=fill;ctx.fill()} if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}
+  }
+  function drawFloor(camX,camY) {
+    ctx.fillStyle='#353b32';ctx.fillRect(0,0,world.w,world.h);
+    // Large concrete floor panels and subtle grit.
+    for(let y=0;y<world.h;y+=112) for(let x=0;x<world.w;x+=112) {
+      const n=(Math.sin(x*12.9898+y*78.233)*43758.5453)%1;
+      ctx.fillStyle=n>.15?'#383f35':'#363d34';ctx.fillRect(x+1,y+1,110,110);
+      ctx.strokeStyle='#ffffff08';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,111,111);
+      if(((x+y)/112)%3===0){ctx.fillStyle='#c8c0a011';ctx.fillRect(x+17,y+14,1,1);ctx.fillRect(x+79,y+61,2,1)}
+    }
+    // Painted lane markings
+    ctx.save();ctx.setLineDash([18,14]);ctx.lineWidth=2;ctx.strokeStyle='#d5c99644';
+    ctx.beginPath();ctx.moveTo(60,510);ctx.lineTo(1740,510);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(900,65);ctx.lineTo(900,947);ctx.stroke();ctx.restore();
+    // Outer boundary
+    ctx.strokeStyle='#879078';ctx.lineWidth=8;ctx.strokeRect(12,12,world.w-24,world.h-24);
+    ctx.fillStyle='#b9c09f';ctx.font='700 14px ui-monospace,monospace';ctx.fillText('TRAINING SECTOR 07  /  EAST YARD',36,44);
+    ctx.fillStyle='#a6ad99';ctx.font='10px ui-monospace,monospace';ctx.fillText('R7B // OPERATOR MOVEMENT COURSE',36,61);
+    obstacles.forEach(o=>{
+      if(o.type==='wall'){
+        ctx.fillStyle='#20251f';ctx.fillRect(o.x+5,o.y+7,o.w,o.h);
+        ctx.fillStyle='#777b6c';ctx.fillRect(o.x,o.y,o.w,o.h);
+        ctx.fillStyle='#929383';ctx.fillRect(o.x+2,o.y+2,o.w-4,Math.min(5,o.h-4));
+        ctx.strokeStyle='#454a40';ctx.lineWidth=2;ctx.strokeRect(o.x+1,o.y+1,o.w-2,o.h-2);
+        ctx.strokeStyle='#ffffff18';ctx.lineWidth=1;
+        if(o.w>o.h){for(let xx=o.x+25;xx<o.x+o.w;xx+=48){ctx.beginPath();ctx.moveTo(xx,o.y+5);ctx.lineTo(xx,o.y+o.h-5);ctx.stroke()}}
+        else for(let yy=o.y+25;yy<o.y+o.h;yy+=48){ctx.beginPath();ctx.moveTo(o.x+5,yy);ctx.lineTo(o.x+o.w-5,yy);ctx.stroke()}
+      } else {
+        ctx.fillStyle='#20251f';ctx.fillRect(o.x+7,o.y+9,o.w,o.h);
+        ctx.fillStyle='#736650';ctx.fillRect(o.x,o.y,o.w,o.h);
+        ctx.fillStyle='#9a8969';ctx.fillRect(o.x+4,o.y+4,o.w-8,8);
+        ctx.strokeStyle='#4a4437';ctx.lineWidth=3;ctx.strokeRect(o.x+1,o.y+1,o.w-2,o.h-2);
+        ctx.strokeStyle='#ffffff18';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(o.x+9,o.y+15);ctx.lineTo(o.x+o.w-9,o.y+o.h-15);ctx.moveTo(o.x+o.w-9,o.y+15);ctx.lineTo(o.x+9,o.y+o.h-15);ctx.stroke();
+      }
+    });
+  }
+  function drawPlayer() {
+    const p=player;ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle);
+    const prone=p.stance==='prone', crouch=p.stance==='crouched';
+    const bodyLen=prone?49:crouch?38:34, bodyWide=prone?19:crouch?24:25;
+    // Shadow
+    ctx.fillStyle='#0007';ctx.beginPath();ctx.ellipse(2,5,bodyLen*.65,bodyWide*.72,0,0,Math.PI*2);ctx.fill();
+    // Legs/backpack and body
+    ctx.fillStyle='#4a5142';ctx.beginPath();ctx.ellipse(-5,0,bodyLen*.48,bodyWide*.48,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#747761';ctx.beginPath();ctx.ellipse(3,0,bodyLen*.36,bodyWide*.53,0,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#8c8b70';ctx.beginPath();ctx.arc(bodyLen*.28,0,prone?9:10,0,Math.PI*2);ctx.fill();
+    // Helmet and visor
+    ctx.fillStyle='#4c5546';ctx.beginPath();ctx.arc(bodyLen*.32,0,7,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#a2ad8a';ctx.fillRect(bodyLen*.32-1,-4,8,2);
+    // Rifle silhouette, pointing in facing direction
+    ctx.fillStyle='#252a25';roundRect(bodyLen*.4,-3,25,6,2,'#262b25');
+    ctx.fillStyle='#c3a45e';ctx.fillRect(bodyLen*.4+18,-1,8,2);
+    // stance marker
+    ctx.strokeStyle='#dce6c888';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(0,0,bodyLen*.76,0,Math.PI*2);ctx.stroke();
+    ctx.restore();
+    // Small position marker
+    ctx.fillStyle='#d8e7ae';ctx.beginPath();ctx.arc(p.x,p.y,2,0,Math.PI*2);ctx.fill();
+  }
+  function render() {
+    const scale=Math.min(vw/world.w,vh/world.h);
+    const viewW=vw/scale, viewH=vh/scale;
+    const camX=clamp(player.x-viewW/2,0,world.w-viewW), camY=clamp(player.y-viewH/2,0,world.h-viewH);
+    ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,vw,vh);
+    ctx.fillStyle='#252c24';ctx.fillRect(0,0,vw,vh);
+    ctx.save();ctx.translate((vw-viewW*scale)/2,(vh-viewH*scale)/2);ctx.scale(scale,scale);ctx.translate(-camX,-camY);
+    drawFloor(camX,camY);drawPlayer();ctx.restore();
+    // Soft edge vignette for tactical display
+    const grad=ctx.createRadialGradient(vw/2,vh/2,Math.min(vw,vh)*.25,vw/2,vh/2,Math.max(vw,vh)*.68);
+    grad.addColorStop(0,'#0000');grad.addColorStop(1,'#080c0980');ctx.fillStyle=grad;ctx.fillRect(0,0,vw,vh);
+  }
+  function frame(now) { const dt=Math.min((now-last)/1000||0,0.04);last=now;update(dt);render();requestAnimationFrame(frame); }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
